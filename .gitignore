@@ -26,3 +26,7 @@ dist/
 
 # Informes locales
 surefire-reports/
+
+# Sesiones de autenticacion
+*.cookies
+*.cookie
