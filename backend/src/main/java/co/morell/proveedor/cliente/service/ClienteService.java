@@ -108,6 +108,12 @@ public class ClienteService {
     }
 
     public void desactivar(Long id) {
+        if (!esAdministrador()) {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "No tiene permiso para desactivar clientes");
+        }
+
         Cliente cliente = obtener(id);
         cliente.setEstado(false);
         clientes.saveAndFlush(cliente);
