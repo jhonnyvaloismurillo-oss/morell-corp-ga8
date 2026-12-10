@@ -148,4 +148,175 @@ class ClienteServiceTest {
 
         verifyNoInteractions(clientes);
     }
+
+    private co.morell.proveedor.cliente.dto.ClienteRequest datos(
+            String documento, boolean estado) {
+
+        return new co.morell.proveedor.cliente.dto.ClienteRequest(
+            "CC", documento, "Cliente", "Prueba",
+            "3000000000", "prueba@example.com",
+            "Direccion de prueba", "Cortinas blackout", estado
+        );
+    }
+
+    private Cliente clienteExistente() {
+        var persona =
+            new co.morell.proveedor.cliente.entity.Persona();
+
+        persona.setNumeroDocumento("999000100");
+        persona.setTipoDocumento("CC");
+
+        Cliente cliente = new Cliente();
+        cliente.setPersona(persona);
+        cliente.setEstado(true);
+
+        return cliente;
+    }
+
+    @Test
+    void crearClienteActivo() {
+        autenticar("EMPLEADO");
+
+        when(personas.saveAndFlush(any()))
+            .thenAnswer(i -> i.getArgument(0));
+
+        when(clientes.saveAndFlush(any()))
+            .thenAnswer(i -> i.getArgument(0));
+
+        var resultado =
+            servicio.crear(datos("999000100", true));
+
+        assertTrue(resultado.getEstado());
+
+        assertEquals("999000100",
+            resultado.getPersona().getNumeroDocumento());
+
+        verify(personas).saveAndFlush(any());
+        verify(clientes).saveAndFlush(any());
+    }
+
+    @Test
+    void rechazarDocumentoDuplicado() {
+        autenticar("ADMINISTRADOR");
+
+        when(personas.existsByNumeroDocumento("999000100"))
+            .thenReturn(true);
+
+        var error = assertThrows(
+            ResponseStatusException.class,
+            () -> servicio.crear(datos("999000100", true))
+        );
+
+        assertEquals(HttpStatus.CONFLICT, error.getStatusCode());
+
+        verifyNoInteractions(clientes);
+    }
+
+    @Test
+    void rechazarCorreoDuplicado() {
+        autenticar("ADMINISTRADOR");
+
+        when(personas.existsByCorreo("prueba@example.com"))
+            .thenReturn(true);
+
+        var error = assertThrows(
+            ResponseStatusException.class,
+            () -> servicio.crear(datos("999000100", true))
+        );
+
+        assertEquals(HttpStatus.CONFLICT, error.getStatusCode());
+
+        verifyNoInteractions(clientes);
+    }
+
+    @Test
+    void empleadoNoPuedeCrearClienteInactivo() {
+        autenticar("EMPLEADO");
+
+        var error = assertThrows(
+            ResponseStatusException.class,
+            () -> servicio.crear(datos("999000100", false))
+        );
+
+        assertEquals(HttpStatus.FORBIDDEN, error.getStatusCode());
+
+        verifyNoInteractions(clientes, personas);
+    }
+
+    @Test
+    void administradorPuedeCrearClienteInactivo() {
+        autenticar("ADMINISTRADOR");
+
+        when(personas.saveAndFlush(any()))
+            .thenAnswer(i -> i.getArgument(0));
+
+        when(clientes.saveAndFlush(any()))
+            .thenAnswer(i -> i.getArgument(0));
+
+        assertFalse(servicio.crear(
+            datos("999000100", false)).getEstado());
+    }
+
+    @Test
+    void empleadoPuedeActualizarCliente() {
+        autenticar("EMPLEADO");
+
+        Cliente cliente = clienteExistente();
+
+        when(clientes.findById(1L))
+            .thenReturn(Optional.of(cliente));
+
+        when(clientes.saveAndFlush(cliente))
+            .thenReturn(cliente);
+
+        var resultado = servicio.actualizar(
+            1L, datos("999000100", true));
+
+        assertEquals("Cortinas blackout",
+            resultado.getPreferencias());
+
+        assertTrue(resultado.getEstado());
+
+        verify(personas).saveAndFlush(cliente.getPersona());
+    }
+
+    @Test
+    void empleadoNoPuedeCambiarEstado() {
+        autenticar("EMPLEADO");
+
+        when(clientes.findById(1L))
+            .thenReturn(Optional.of(clienteExistente()));
+
+        var error = assertThrows(
+            ResponseStatusException.class,
+            () -> servicio.actualizar(
+                1L, datos("999000100", false))
+        );
+
+        assertEquals(HttpStatus.FORBIDDEN, error.getStatusCode());
+
+        verifyNoInteractions(personas);
+        verify(clientes, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void rechazarCambioNumeroDocumento() {
+        autenticar("ADMINISTRADOR");
+
+        when(clientes.findById(1L))
+            .thenReturn(Optional.of(clienteExistente()));
+
+        var error = assertThrows(
+            ResponseStatusException.class,
+            () -> servicio.actualizar(
+                1L, datos("999000200", true))
+        );
+
+        assertEquals(HttpStatus.BAD_REQUEST,
+            error.getStatusCode());
+
+        verifyNoInteractions(personas);
+        verify(clientes, never()).saveAndFlush(any());
+    }
+
 }
