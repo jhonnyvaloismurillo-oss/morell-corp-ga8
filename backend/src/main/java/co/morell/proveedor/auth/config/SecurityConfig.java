@@ -60,6 +60,18 @@ public class SecurityConfig {
                 .requestMatchers("/api/usuarios", "/api/usuarios/**")
                     .hasRole("ADMINISTRADOR")
 
+                // Recursos publicos del frontend React
+                .requestMatchers(HttpMethod.GET,
+                    "/",
+                    "/index.html",
+                    "/assets/**",
+                    "/clientes",
+                    "/usuarios",
+                    "/proveedores",
+                    "/proveedores/*",
+                    "/proveedores/*/*"
+                ).permitAll()
+
                 .anyRequest().denyAll()
             )
 

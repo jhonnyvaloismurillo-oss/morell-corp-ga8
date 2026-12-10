@@ -5,9 +5,11 @@ import jakarta.validation.Validator;
 import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 
 /** Registra el servlet HTML y reutiliza el servicio existente. */
 @Configuration
+@Profile("!prod")
 public class ProveedorWebConfig {
     @Bean
     ServletRegistrationBean<ProveedorServlet> proveedorServlet(
