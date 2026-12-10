@@ -25,6 +25,13 @@ export default function Navbar({ sesion, onLogout }) {
         <NavLink to="/clientes">Clientes</NavLink>
       )}
 
+      {roles.includes('ROLE_ADMINISTRADOR') && (
+        <NavLink to="/usuarios">
+          Usuarios
+        </NavLink>
+      )}
+
+
       <div className="usuario-nav">
         <span>{sesion.usuario}</span>
 

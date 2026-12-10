@@ -19,7 +19,9 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http)
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            co.morell.proveedor.auth.service.UsuarioDetailsService usuarios)
             throws Exception {
 
         http
@@ -54,6 +56,9 @@ public class SecurityConfig {
                 .requestMatchers("/api/clientes",
                     "/api/clientes/**")
                     .hasAnyRole("ADMINISTRADOR", "EMPLEADO")
+
+                .requestMatchers("/api/usuarios", "/api/usuarios/**")
+                    .hasRole("ADMINISTRADOR")
 
                 .anyRequest().denyAll()
             )
@@ -118,6 +123,10 @@ public class SecurityConfig {
 
             .sessionManagement(session ->
                 session.sessionFixation().migrateSession());
+
+        http.addFilterBefore(
+            new CuentaActivaFilter(usuarios),
+            org.springframework.security.web.access.intercept.AuthorizationFilter.class);
 
         return http.build();
     }

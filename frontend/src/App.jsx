@@ -12,6 +12,7 @@ import MainLayout from './components/MainLayout'
 import ProveedoresPage from './pages/ProveedoresPage'
 import LoginPage from './pages/LoginPage'
 import ClientesPage from './pages/ClientesPage'
+import UsuariosPage from './pages/UsuariosPage'
 
 import {
   consultarSesion,
@@ -146,6 +147,15 @@ export default function App() {
             element={
               accesoComercial
                 ? <ClientesPage administrador={administrador} />
+                : <Navigate to="/" replace />
+            }
+          />
+
+          <Route
+            path="/usuarios"
+            element={
+              administrador
+                ? <UsuariosPage usuarioActual={sesion.usuario} />
                 : <Navigate to="/" replace />
             }
           />
