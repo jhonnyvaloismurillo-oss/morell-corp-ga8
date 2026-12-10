@@ -41,6 +41,13 @@ public class ClienteService {
 
     public Cliente crear(ClienteRequest datos) {
 
+        if (!esAdministrador() && !Boolean.TRUE.equals(datos.estado())) {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "No tiene permiso para registrar clientes inactivos");
+        }
+
+
         String documento = datos.numeroDocumento().strip();
 
         if (personas.existsByNumeroDocumento(documento)) {
@@ -72,6 +79,15 @@ public class ClienteService {
     public Cliente actualizar(Long id, ClienteRequest datos) {
 
         Cliente cliente = obtener(id);
+
+        if (!esAdministrador()
+                && !java.util.Objects.equals(
+                    cliente.getEstado(), datos.estado())) {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "No tiene permiso para cambiar el estado del cliente");
+        }
+
         Persona persona = cliente.getPersona();
 
         String documento = datos.numeroDocumento().strip();
@@ -105,6 +121,15 @@ public class ClienteService {
         persona.setTelefono(opcional(datos.telefono()));
         persona.setCorreo(opcional(datos.correo()));
         persona.setDireccion(opcional(datos.direccion()));
+    }
+
+    private boolean esAdministrador() {
+        var auth = org.springframework.security.core.context
+            .SecurityContextHolder.getContext().getAuthentication();
+
+        return auth != null && auth.getAuthorities().stream()
+            .anyMatch(a -> "ROLE_ADMINISTRADOR".equals(
+                a.getAuthority()));
     }
 
     private String opcional(String valor) {
