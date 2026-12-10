@@ -1,0 +1,28 @@
+# Java y Maven
+target/
+*.class
+*.war
+*.jar
+
+# React y Node.js
+node_modules/
+dist/
+
+# Credenciales
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Archivos temporales
+*.log
+*.bak
+*.tmp
+
+# Editores
+.vscode/
+.idea/
+
+# Informes locales
+surefire-reports/
