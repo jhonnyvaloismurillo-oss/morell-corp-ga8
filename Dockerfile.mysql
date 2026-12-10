@@ -1,0 +1,4 @@
+FROM mysql:8.4
+
+COPY database/morell_integrado.sql \
+/docker-entrypoint-initdb.d/01-morell-integrado.sql

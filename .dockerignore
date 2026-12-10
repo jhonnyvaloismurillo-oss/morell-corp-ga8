@@ -1,0 +1,15 @@
+.git
+**/node_modules
+**/dist
+**/target
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.log
+**/*.bak
+**/*.tmp
+**/*.cookie
+**/*.cookies
+**/.idea
+**/.vscode
