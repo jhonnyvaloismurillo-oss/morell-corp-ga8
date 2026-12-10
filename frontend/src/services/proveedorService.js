@@ -1,16 +1,28 @@
+import { obtenerCsrf } from './authService.js'
+
 // Servicio independiente de comunicación con la API REST.
 const API_URL = '/api/proveedores'
 
 // Conserva el código HTTP y los detalles del error.
 async function solicitar(ruta = '', opciones = {}) {
+  const metodo = (opciones.method || 'GET').toUpperCase()
+  const headersSeguridad = {}
+
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(metodo)) {
+    const csrf = await obtenerCsrf()
+    headersSeguridad[csrf.headerName] = csrf.token
+  }
+
   let respuesta
 
   try {
     respuesta = await fetch(`${API_URL}${ruta}`, {
       ...opciones,
+      credentials: 'same-origin',
       headers: {
         'Content-Type': 'application/json',
         ...opciones.headers,
+        ...headersSeguridad,
       },
     })
   } catch {
@@ -26,6 +38,10 @@ async function solicitar(ruta = '', opciones = {}) {
   const datos = await respuesta.json().catch(() => null)
 
   if (!respuesta.ok) {
+    if (respuesta.status === 401) {
+      window.dispatchEvent(new Event('sesion-expirada'))
+    }
+
     const mensajes = {
       400: 'Verifica los datos ingresados.',
       404: 'El proveedor solicitado no existe.',

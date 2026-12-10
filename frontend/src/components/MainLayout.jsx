@@ -1,15 +1,23 @@
 import Navbar from './Navbar'
 
-// Estructura general compartida por la aplicación.
-export default function MainLayout({ children }) {
+export default function MainLayout({
+  children,
+  sesion,
+  onLogout,
+}) {
   return (
     <>
-      <Navbar />
+      <Navbar
+        sesion={sesion}
+        onLogout={onLogout}
+      />
+
       <main className="container">
         {children}
       </main>
+
       <footer className="footer">
-        Morell Corp S.A.S. | Gestión de proveedores
+        Morell Corp S.A.S. | Sistema integrado
       </footer>
     </>
   )

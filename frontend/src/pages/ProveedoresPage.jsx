@@ -18,7 +18,7 @@ import {
 } from '../services/proveedorService'
 
 // Coordina las operaciones y el estado del módulo.
-export default function ProveedoresPage({ mode = 'listar' }) {
+export default function ProveedoresPage({ mode = 'listar', administrador = false }) {
   const navigate = useNavigate()
   const { id } = useParams()
 
@@ -77,7 +77,7 @@ export default function ProveedoresPage({ mode = 'listar' }) {
 
   // Registra o actualiza sin enviar el identificador.
   async function guardarProveedor(datos) {
-    if (bloqueo.current) return
+    if (!administrador || bloqueo.current) return
 
     bloqueo.current = true
     setOcupado(true)
@@ -118,7 +118,7 @@ export default function ProveedoresPage({ mode = 'listar' }) {
 
   // Elimina únicamente después de la confirmación explícita.
   async function confirmarEliminacion() {
-    if (!pendienteEliminar || bloqueo.current) return
+    if (!administrador || !pendienteEliminar || bloqueo.current) return
 
     bloqueo.current = true
     setOcupado(true)
@@ -163,7 +163,7 @@ export default function ProveedoresPage({ mode = 'listar' }) {
           <p>Consulta y administra los proveedores de Morell Corp.</p>
         </div>
 
-        {mode === 'listar' && (
+        {administrador && mode === 'listar' && (
           <button
             className="primary"
             disabled={cargando || ocupado}
@@ -204,6 +204,7 @@ export default function ProveedoresPage({ mode = 'listar' }) {
 
           <ProveedorTable
             proveedores={resultados}
+            administrador={administrador}
             onView={(idProveedor) =>
               navigate(`/proveedores/${idProveedor}`)}
             onEdit={(idProveedor) =>
@@ -220,7 +221,7 @@ export default function ProveedoresPage({ mode = 'listar' }) {
         />
       )}
 
-      {!cargando && (
+      {administrador && !cargando && (
         mode === 'nuevo' || (mode === 'editar' && seleccion)
       ) && (
         <ProveedorForm
@@ -246,7 +247,7 @@ export default function ProveedoresPage({ mode = 'listar' }) {
           </div>
         )}
 
-      {pendienteEliminar && (
+      {administrador && pendienteEliminar && (
         <ConfirmDeleteModal
           proveedor={pendienteEliminar}
           onConfirm={confirmarEliminacion}

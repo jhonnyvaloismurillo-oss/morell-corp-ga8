@@ -1,6 +1,7 @@
 // Presenta los proveedores y comunica las acciones al padre.
 export default function ProveedorTable({
   proveedores,
+  administrador = false,
   onView,
   onEdit,
   onDelete,
@@ -47,6 +48,8 @@ export default function ProveedorTable({
                 >
                   Ver
                 </button>
+                {administrador && (
+                  <>
                 <button
                   type="button"
                   onClick={() => onEdit(proveedor.idProveedor)}
@@ -60,6 +63,8 @@ export default function ProveedorTable({
                 >
                   Eliminar
                 </button>
+                  </>
+                )}
               </td>
             </tr>
           ))}

@@ -1,0 +1,130 @@
+.clientes-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+}
+
+.clientes-header small {
+  letter-spacing: 2px;
+  font-weight: 700;
+  color: #64766d;
+}
+
+.cliente-card {
+  background: white;
+  padding: 24px;
+  border: 1px solid #d8e3dc;
+  border-radius: 12px;
+  margin-bottom: 24px;
+}
+
+.cliente-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.cliente-card label {
+  display: block;
+  font-weight: 600;
+}
+
+.cliente-card input:not([type="checkbox"]) {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px;
+  margin-top: 8px;
+  border: 1px solid #bdcbc2;
+  border-radius: 7px;
+}
+
+.cliente-card input[type="checkbox"] {
+  margin-right: 8px;
+}
+
+.cliente-estado {
+  margin: 20px 0;
+}
+
+.cliente-acciones {
+  display: flex;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.clientes-modulo button {
+  background: #17643b;
+  color: white;
+  border: 0;
+  border-radius: 7px;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+
+.cliente-tabla {
+  overflow-x: auto;
+}
+
+.cliente-tabla table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.cliente-tabla td,
+.cliente-tabla th {
+  padding: 12px;
+  border-bottom: 1px solid #e5ebe7;
+  text-align: left;
+}
+
+.cliente-tabla button {
+  margin: 3px;
+}
+
+.estado-activo,
+.estado-inactivo {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 16px;
+  font-size: 13px;
+}
+
+.estado-activo {
+  background: #d9f2e2;
+  color: #17643b;
+}
+
+.estado-inactivo {
+  background: #f1e3df;
+  color: #913c28;
+}
+
+.cliente-error {
+  background: #fff0ee;
+  color: #b42318;
+  padding: 12px;
+  border-radius: 7px;
+}
+
+.cliente-exito {
+  background: #e0f3e7;
+  color: #17643b;
+  padding: 12px;
+  border-radius: 7px;
+}
+
+.usuario-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.usuario-nav small {
+  font-size: 11px;
+  letter-spacing: 1px;
+  opacity: .85;
+}
